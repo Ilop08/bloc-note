@@ -1,0 +1,344 @@
+.note {
+  position: relative;
+  display: inline-block;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 10px;
+  width: 100%;
+  margin-bottom: 10px;
+  break-inside: avoid;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  background-color: #ffffff;
+}
+
+.note-title-input, .note-content-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  margin-bottom: 8px;
+  padding: 4px;
+  resize: none;
+}
+
+.note-title-input {
+  font-size: 1.1em;
+  font-weight: bold;
+}
+
+.note-content-input {
+  min-height: 60px;
+}
+
+.note-image-container {
+  margin: 8px 0;
+  text-align: center;
+}
+
+.note-image {
+  width: 100%;
+  height: auto;
+  border-radius: 8px 8px 0 0;
+  margin: -10px -10px 10px -10px;
+  display: block;
+}
+
+.note-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  justify-content: flex-end;
+}
+
+.image-upload-label {
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.image-upload-label:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+.note-image-zone {
+  text-align: center;
+  margin-bottom: 10px;
+  width: 200px;
+}
+
+.btn-retour {
+  background-color: #007bff;
+  /* Couleur bleue par défaut */
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  /* Change le curseur pour indiquer qu'il est cliquable */
+  font-size: 16px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  margin: 4px 2px;
+  transition: background-color 0.3s ease;
+  /* Ajoute une transition pour un effet doux */
+}
+
+.btn-retour:hover {
+  background-color: #0056b3;
+  /* Couleur plus foncée au survol */
+}
+
+.btn-retour:active {
+  background-color: #004085;
+  /* Couleur plus foncée au clic */
+}
+
+input[type="file"] {
+  display: none;
+  /* Cacher l'input file */
+}
+
+/* Sidebar par défaut (petite, juste icônes) */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 60px;
+  /* largeur fermée */
+  height: 100%;
+  background-color: #f8f9fa;
+  border-right: 1px solid #ddd;
+  transition: width 0.3s;
+  overflow-x: hidden;
+  padding-top: 60px;
+  /* espace pour la navbar */
+  z-index: 999;
+}
+
+/* Quand ouverte, sidebar + large */
+.sidebar.open {
+  width: 220px;
+  z-index: 1001;
+}
+
+/* Liens de la sidebar */
+.sidebar a {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  text-decoration: none;
+  color: #333;
+}
+
+.sidebar a:hover {
+  background-color: #0e0d0d;
+}
+
+/* Texte caché par défaut */
+.sidebar .item-text {
+  margin-left: 10px;
+  display: none;
+}
+
+/* Afficher texte si sidebar ouverte */
+.sidebar.open .item-text {
+  display: inline;
+}
+
+/* Navbar fixe en haut */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  background-color: #1a0d0d;
+}
+
+/* Contenu principal décalé */
+.content, .main-content {
+  margin-left: 60px;
+  padding: 70px 20px;
+  transition: margin-left 0.3s;
+  width: calc(100% - 60px);
+  z-index: 1;
+}
+
+.content.shifted, .main-content.shifted {
+  margin-left: 220px;
+  width: calc(100% - 220px);
+}
+
+/* Styles pour la création de notes */
+
+body {
+  display: flex;
+  justify-content: center;
+  /* centre horizontalement */
+  /* espace sous la navbar */
+  background-color: #ffffff;
+}
+
+.create-note {
+  position: relative;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  padding: 10px;
+  width: 100%;
+  margin: 100px auto 20px auto;
+  /* centré horizontalement */
+  max-width: 500px;
+  cursor: pointer;
+}
+
+/* État par défaut : seul le champ "Prendre une note" visible */
+.create-note .note-title-field,
+.create-note .note-actions {
+  display: none;
+}
+
+.create-note .note-content-field {
+  cursor: pointer;
+}
+
+/* État actif : tout visible */
+.create-note.active {
+  cursor: default;
+}
+
+.create-note.active .note-title-field,
+.create-note.active .note-actions {
+  display: block;
+}
+
+.create-note.active .note-content-field {
+  cursor: text;
+}
+
+.note-input.note {
+  display: inline-block;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 0 0 15px;
+  width: 100%;
+  break-inside: avoid;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.note-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  cursor: pointer;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.btn-opacity {
+  opacity: 0;
+}
+
+.btn-opacity:hover {
+  opacity: 1;
+}
+
+.note-actions {
+  display: none;
+  /* caché par défaut */
+  margin-top: 10px;
+  display: flex;
+  gap: 10px;
+}
+
+.btn-action.pin {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.btn-action {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  color: #555;
+}
+
+.btn-action:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.btn-action.active {
+    color: #1a73e8;
+    background-color: rgba(26, 115, 232, 0.1);
+}
+
+.note.pinned {
+    border-color: #1a73e8;
+}
+
+.create-note.active .note-actions {
+  display: flex;
+  /* affiché quand la zone est activée */
+}
+
+.my_grid {
+  column-count: 3;
+  column-gap: 10px;
+  padding: 10px;
+  width: 100%;
+}
+
+.list_view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.list_view .note {
+  width: 100%;
+}
+
+@media (max-width: 800px) {
+  .my_grid {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 500px) {
+  .my_grid {
+    column-count: 1;
+  }
+}
+
+.image-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  color: #555;
+}
+
+.note .pin {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: none;
+  border: none;
+  color: #555;
+  cursor: pointer;
+  z-index: 10; /* Pour que le bouton soit toujours au-dessus */
+}
+
+.note .pin:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+  border-radius: 50%;
+}
+
+.note .pin i.bi-pin-fill {
+  color: #1a73e8; /* Changé de gold à bleu pour être cohérent */
+}

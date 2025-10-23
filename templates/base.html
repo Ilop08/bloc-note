@@ -1,0 +1,250 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sidebar Style Keep</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+
+<body style="background-color: rgb(234, 240, 238);">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-light " style="background-color: rgb(0, 0, 0);">
+    <div class="container-fluid">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-light" id="toggleBtn">
+          <i class="bi bi-list"></i>
+        </button>
+        <img src="https://img.icons8.com/ios-filled/50/ffffff/check--v1.png" />
+        <span class="navbar-brand mb-0 h1 text-white">MY_KEEP</span>
+        <button id="searchBtn" class="btn btn-outline-secondary" type="button">
+
+          <i class="bi bi-search"></i>
+        </button>
+        <form class="d-flex" role="search">
+          <input class="form-control me-2 d-none d-lg-block" id="searchInput" type="search" placeholder="Search"
+            aria-label="Search" />
+        </form>
+
+      </div>
+      <div>
+        <button class="btn btn-outline-secondary" type="button">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <button id="toggleViewBtn" class="btn btn-outline-light" title="Changer la vue">
+          <i class="bi bi-grid-3x3-gap"></i> <!-- Icône initiale grid -->
+        </button>
+
+        <!-- Bouton de tri -->
+        <div class="dropdown d-inline">
+          <button class="btn btn-outline-light dropdown-toggle" type="button" id="sortDropdown"
+            data-bs-toggle="dropdown" aria-expanded="false" title="Trier">
+            <i class="bi bi-sort-down"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="sortDropdown">
+            <li><a class="dropdown-item sort-option" href="#" data-sort="alphabetic">Alphabétique</a></li>
+            <li><a class="dropdown-item sort-option" href="#" data-sort="oldest">Par ancienneté</a></li>
+            <li><a class="dropdown-item sort-option" href="#" data-sort="recent">Du plus récent</a></li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li><a class="dropdown-item sort-option" href="#" data-sort="none" id="resetSort">Réinitialiser</a></li>
+          </ul>
+        </div>
+
+        <button class="btn btn-outline-secondary" type="button">
+          <i class="bi bi-gear"></i>
+        </button>
+      </div>
+      <div class="d-flex align-items-center">
+        {% if user.is_authenticated %}
+        <span class="text-white me-3">Bonjour, {{ user.username }}</span>
+        <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">Déconnexion</a>
+        {% else %}
+        <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm me-2">Connexion</a>
+        <a href="{% url 'register' %}" class="btn btn-light btn-sm">Inscription</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <a href="/"><i class="bi bi-house"></i><span class="item-text"> Home</span></a>
+    <a href="{% url 'archive' %}"><i class="bi bi-archive"></i><span class="item-text"> Archive</span></a>
+    <a href="#"><i class="bi bi-info-circle"></i><span class="item-text"> About</span></a>
+    <a href="#"><i class="bi bi-gear"></i><span class="item-text"> Services</span></a>
+    <a href="#"><i class="bi bi-envelope"></i><span class="item-text"> Contact</span></a>
+  </div>
+
+  <!-- Contenu principal -->
+  <div class="content">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="is_pinned" id="is_pinned" value="false">
+      <div class="create-note" id="createNotes" style="background-color: #ffffff;">
+        <div id="preview-container" class="mb-2"></div>
+        <input type="text" name="Titre" class="note-input note-title-field" placeholder="Titre" id="noteInputTITle">
+        <textarea name="Contenu" class="note-input note-content-field" placeholder="Prendre une note..." id="noteInput"
+          rows="3"></textarea>
+        <div class="note-actions">
+          <input type="color" class="color-picker" name="Color" value="#ffffff" style="display:none;">
+          <button type="button" class="btn-action" title="Couleur"><i class="bi bi-palette"></i></button>
+          <div class="d-flex gap-2">
+            <!-- Bouton Rappel -->
+            <div class="dropdown">
+              <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"
+                aria-expanded="false" title="Rappel">
+                <i class="bi bi-bell"></i>
+              </button>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#" onclick="setQuickReminder('today')">Aujourd’hui soir</a></li>
+                <li><a class="dropdown-item" href="#" onclick="setQuickReminder('tomorrow')">Demain matin</a></li>
+                <li>
+                  <hr class="dropdown-divider">
+                </li>
+                <li>
+                  <label class="dropdown-item">
+                    <input type="datetime-local" class="custom-reminder" onchange="setCustomReminder(this.value)">
+                  </label>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <input type="file" accept="image/*" id="image-input" name="Images" style="display:none;">
+          <button type="button" class="btn-action" title="Image" id="add-image-btn"><i class="bi bi-image"></i></button>
+          <button type="button" class="btn-action" title="Collaborateur"><i class="bi bi-person-plus"></i></button>
+          <button type="button" class="btn-action" title="Archiver"><i class="bi bi-archive"></i></button>
+          <button type="button" class="btn-action" title="Plus"><i class="bi bi-three-dots"></i></button>
+          <button type="button" class="btn-action" id="undoBtn" title="UNDO"><i
+              class="bi bi-arrow-counterclockwise"></i></button>
+          <button type="button" class="btn-action" title="REDO" id="redoBtn"><i
+              class="bi bi-arrow-clockwise"></i></button>
+          <button type="button" class="btn-action pin" id="create-pin-btn" title="Épingler">
+            <i class="bi bi-pin"></i>
+          </button>
+
+          <button class="btn btn-primary ms-auto" id="closeBtn">Fermer</button>
+
+        </div>
+      </div>
+      <h4 class="mt-3 fw-bold" id="pinnedTitle" style="display: none;">Épinglées</h4>
+      <div id="pinnedNotesContainer" class="my_grid mb-4">
+        {% for note in notes %}
+        {% if note.is_pinned %}
+        {% if note.title or note.content or note.Images %}
+        <div class="note" id="note-{{ note.id }}" style="background-color: {{ note.background_color }};">
+          {% if note.Images %}
+          <img src="{{ note.Images.url }}" alt="Image actuelle" class="note-image">
+          {% endif %}
+          <strong>{{ note.title }}</strong>
+          <p>{{ note.content }}</p>
+          <div class="note-actions btn-opacity">
+            <input type="color" class="color-picker" value="{{ note.background_color}}" style="display:none;">
+            <button type="button" class="btn-action" title="Couleur"><i class="bi bi-palette"></i></button>
+
+            <div class="d-flex gap-2">
+              <div class="dropdown">
+                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"
+                  aria-expanded="false" title="Rappel">
+                  <i class="bi bi-bell"></i>
+                </button>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="#" onclick="setQuickReminder('today')">Aujourd'hui soir</a></li>
+                  <li><a class="dropdown-item" href="#" onclick="setQuickReminder('tomorrow')">Demain matin</a></li>
+                  <li>
+                    <hr class="dropdown-divider">
+                  </li>
+                  <li>
+                    <label class="dropdown-item">
+                      <input type="datetime-local" id="customReminder" onchange="setCustomReminder(this.value)">
+                    </label>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <input type="file" name="image" accept="image/*" class="note-image-input" style="display:none;">
+            <button type="button" class="image-btn" title="Image"><i class="bi bi-image"></i></button>
+            <button type="button" class="btn-action" title="Collaborateur"><i class="bi bi-person-plus"></i></button>
+            <button type="button" class="btn-action" title="Archiver"><i class="bi bi-archive"></i></button>
+            <button type="button" class="btn-action" title="Plus"><i class="bi bi-three-dots"></i></button>
+            <button type="button" class="pin toggle-pin" data-note-id="{{ note.id }}" title="Désépingler">
+              <i class="bi bi-pin-fill"></i>
+            </button>
+          </div>
+        </div>
+        {% endif %}
+        {% endif %}
+        {% endfor %}
+      </div>
+
+      <h4 class="mt-3 fw-bold">Autres</h4>
+      <div id="notesContainer" class="my_grid">
+        {% for note in notes %}
+        {% if not note.is_pinned %}
+        {% if note.title or note.content or note.Images %}
+        <div class="note" id="note-{{ note.id }}" style="background-color: {{ note.background_color }};">
+          {% if note.Images %}
+          <img src="{{ note.Images.url }}" alt="Image actuelle" class="note-image">
+          {% endif %}
+          <strong>{{ note.title }}</strong>
+          <p>{{ note.content }}</p>
+          <div class="note-actions btn-opacity">
+            <input type="color" class="color-picker" value="{{ note.background_color}}" style="display:none;">
+            <button type="button" class="btn-action" title="Couleur"><i class="bi bi-palette"></i></button>
+
+            <div class="d-flex gap-2">
+              <div class="dropdown">
+                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"
+                  aria-expanded="false" title="Rappel">
+                  <i class="bi bi-bell"></i>
+                </button>
+                <ul class="dropdown-menu">
+                  <li><a class="dropdown-item" href="#" onclick="setQuickReminder('today')">Aujourd'hui soir</a></li>
+                  <li><a class="dropdown-item" href="#" onclick="setQuickReminder('tomorrow')">Demain matin</a></li>
+                  <li>
+                    <hr class="dropdown-divider">
+                  </li>
+                  <li>
+                    <label class="dropdown-item">
+                      <input type="datetime-local" id="customReminder" onchange="setCustomReminder(this.value)">
+                    </label>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <input type="file" name="image" accept="image/*" class="note-image-input" style="display:none;">
+            <button type="button" class="image-btn" title="Image"><i class="bi bi-image"></i></button>
+            <button type="button" class="btn-action" title="Collaborateur"><i class="bi bi-person-plus"></i></button>
+            <button type="button" class="btn-action" title="Archiver"><i class="bi bi-archive"></i></button>
+            <button type="button" class="btn-action" title="Plus"><i class="bi bi-three-dots"></i></button>
+            <button type="button" class="pin toggle-pin" data-note-id="{{ note.id }}" title="Épingler">
+              <i class="bi bi-pin"></i>
+            </button>
+          </div>
+        </div>
+        {% endif %}
+        {% endif %}
+        {% endfor %}
+      </div>
+    </form>
+  </div>
+  <!-- Script -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+    crossorigin="anonymous"></script>
+  <script src="{% static 'js/navbar.js'%}"></script>
+  <script src="{% static 'js/script.js'%}"></script>
+  <script src="{% static 'js/note-editor.js'%}"></script>
+
+</body>
+
+</html>
